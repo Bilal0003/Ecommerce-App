@@ -1,0 +1,27 @@
+{% extends 'base.html.twig' %}
+{% block body %}
+
+        <div class="container my-5">
+        {% if error %}
+            <div>{{ error.messageKey|trans(error.messageData, 'security') }}</div>
+        {% endif %}
+            <h1>Connection</h1>
+        <form action="{{ path('app_login') }}" method="post">
+            <label for="username">Email:</label>
+            <input type="text" class="form-control" id="username" name="_username" value="{{ lastUserName }}" required>
+
+            <label for="password">Password:</label>
+            <input type="password" class="form-control" id="password" name="_password" required>
+
+
+        <input type="hidden" name="_target_path" value="{{ path('app_account') }}">
+
+            <button type="submit" class="btn btn-primary my-3">login</button>
+        </form>
+
+            <label>No account? <a href="{{ path('app_register') }}">Register Now!</a></label>
+
+        </div>
+
+
+{% endblock %}

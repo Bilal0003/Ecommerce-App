@@ -1,0 +1,9 @@
+{% extends 'base.html.twig' %}
+{% block body %}
+    <div class="container my-5">
+        <h1>Inscription</h1>
+        {{ form(registerForm) }}
+
+        <label>Already have an account? <a href="{{ path('app_login') }}">Login Now!</a></label>
+    </div>
+{% endblock %}
