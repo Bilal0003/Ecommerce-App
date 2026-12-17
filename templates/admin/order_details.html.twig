@@ -1,0 +1,39 @@
+<table class="table">
+    <thead>
+    <tr>
+        <th>Product</th>
+        <th>Quantity</th>
+        <th>Unit price (HT)</th>
+        <th>VAT</th>
+        <th>Unit price (TTC)</th>
+        <th>Line total (TTC)</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    {% for detail in field.value %}
+        {% set unitTtc = detail.productPrice * (1 + detail.productTva / 100) %}
+        <tr>
+            <td>
+                <img
+                        src="{{ asset('uploads/' ~ detail.productIllustration) }}"
+                        alt="{{ detail.productName }}"
+                        width="48"
+                        height="48"
+                        class="rounded me-2"
+                >
+                {{ detail.productName }}
+            </td>
+            <td>{{ detail.productQuantity }}</td>
+            <td>{{ (detail.productPrice / 100)|number_format(2, ',', ' ') }} €</td>
+            <td>{{ detail.productTva }}%</td>
+            <td>{{ (unitTtc / 100)|number_format(2, ',', ' ') }} €</td>
+            {% if detail.productQuantity > 1 %}
+                <td>
+                    {{ ((unitTtc * detail.productQuantity) / 100)|number_format(2, ',', ' ') }} €
+                </td>
+            {% endif %}
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>

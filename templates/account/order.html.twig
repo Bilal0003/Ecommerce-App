@@ -1,0 +1,47 @@
+{% extends 'account/index.html.twig' %}
+
+{% block content %}
+
+    <div>
+        <h5>Your order summary</h5>
+        <p>{% include 'components/_order_state_badge.html.twig' with { state: order.state } only %}</p>
+        <h5>Carrier price: <strong>{{ order.carrierPrice | price }}</strong></h5>
+        <h5>Total: <strong> {{ (order.calculateOrderTotalPrice + order.carrierPrice) | price }}</strong></h5>
+    </div>
+
+
+    <section class="card border-0 shadow-sm">
+        <div class="card-body p-0">
+            {% for orderDetail in order.orderDetails %}
+
+                <div class="d-flex gap-3 align-items-center p-3 {{ not loop.last ? 'border-bottom' }}">
+                    <img src="{{ asset('uploads/' ~ orderDetail.productIllustration) }}"
+                         alt="{{ orderDetail.productName }}"
+                         class="rounded object-fit-cover"
+                         width="84" height="84">
+
+                    <div class="flex-grow-1">
+                        <h3 class="h6 mb-1">{{ orderDetail.productName }}</h3>
+                        <span class="text-muted small">{{ orderDetail.getProductPriceWtAsCents|price }} each</span>
+                    </div>
+
+                    <div class="text-center">
+                        <span class="d-block text-muted small mb-1">Quantity</span>
+                        {{ orderDetail.productQuantity }}
+                    </div>
+
+
+                </div>
+
+            {% endfor %}
+        </div>
+    </section>
+    <a
+            href="{{ path('app_account_pdf', {id: order.id}) }}"
+            class="btn-outline-info btn mt-3"
+            target="_blank"
+            rel="noopener"
+    >View invoice</a>
+
+
+{% endblock %}

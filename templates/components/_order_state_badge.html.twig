@@ -1,0 +1,9 @@
+{% set statuses = {
+    1: { label: 'Awaiting payment', class: 'text-bg-secondary' },
+    2: { label: 'Paid', class: 'text-bg-success' },
+    3: { label: 'Shipped', class: 'text-bg-primary' },
+    4: { label: 'Payment rejected', class: 'text-bg-warning' }
+} %}
+{% set status = statuses[state] ?? { label: 'Unknown', class: 'text-bg-dark' } %}
+
+<span class="badge {{ status.class }}">{{ status.label }}</span>

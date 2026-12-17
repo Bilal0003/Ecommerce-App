@@ -1,27 +1,45 @@
 {% extends 'base.html.twig' %}
 {% block body %}
 
-        <div class="container my-5">
-        {% if error %}
-            <div>{{ error.messageKey|trans(error.messageData, 'security') }}</div>
-        {% endif %}
-            <h1>Connection</h1>
+    <div class="container my-5">
+
+        <h1>Connection</h1>
         <form action="{{ path('app_login') }}" method="post">
             <label for="username">Email:</label>
-            <input type="text" class="form-control" id="username" name="_username" value="{{ lastUserName }}" required>
+            <input type="text"
+                   class="form-control"
+                   id="username" name="_username" value="{{ lastUserName }}" required>
 
             <label for="password">Password:</label>
             <input type="password" class="form-control" id="password" name="_password" required>
 
-
-        <input type="hidden" name="_target_path" value="{{ path('app_account') }}">
-
             <button type="submit" class="btn btn-primary my-3">login</button>
         </form>
+        {% if error %}
+            <div style="color: red">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
+        {% endif %}
+        <a href="{{ path('app_forgotPwd') }}">Forgot password?</a>
 
-            <label>No account? <a href="{{ path('app_register') }}">Register Now!</a></label>
+        <div class="d-grid gap-2 col-6 mx-auto">
+            <a href="{{ path('connect_google') }}"
+               class="btn btn-success text d-flex align-items-center justify-content-center my-2"
+               role="button"
+               aria-label="Se connecter rapidement avec votre compte Google">
+                {{ ux_icon('bi:google', {class: 'me-2'}) }}
+                Se connecter avec Google
+            </a>
 
+            <a href="{{ path('connect_microsoft') }}"
+               class="btn btn-info text align-items-center justify-content-center d-flex my-2"
+               role="button"
+               aria-label="Se connecter rapidement avec votre compte Microsoft">
+                {{ ux_icon('bi:microsoft', {class: 'me-2'}) }}
+                Se connecter avec Microsoft
+            </a>
         </div>
+        <label>No account? <a href="{{ path('app_register') }}">Register Now!</a></label>
+
+    </div>
 
 
 {% endblock %}

@@ -1,0 +1,37 @@
+<nav aria-label="Page navigation" class="mt-4">
+    <ul class="pagination justify-content-center flex-wrap mb-0">
+        <li class="page-item {{ currentPage <= 1 ? 'disabled' : '' }}">
+            {% if currentPage > 1 %}
+                <a href="{{ path(path, {page: currentPage - 1}) }}" class="page-link" rel="prev">
+                    <span aria-hidden="true">&laquo;</span> Previous
+                </a>
+            {% else %}
+                <span class="page-link" aria-disabled="true">
+                    <span aria-hidden="true">&laquo;</span> Previous
+                </span>
+            {% endif %}
+        </li>
+
+        {% for page in 1..maxPage %}
+            <li class="page-item {{ page == currentPage ? 'active' : '' }}">
+                {% if page == currentPage %}
+                    <span class="page-link" aria-current="page">{{ page }}</span>
+                {% else %}
+                    <a href="{{ path(path, {page: page}) }}" class="page-link" aria-label="Page {{ page }}">{{ page }}</a>
+                {% endif %}
+            </li>
+        {% endfor %}
+
+        <li class="page-item {{ currentPage >= maxPage ? 'disabled' : '' }}">
+            {% if currentPage < maxPage %}
+                <a href="{{ path(path, {page: currentPage + 1}) }}" class="page-link" rel="next">
+                    Next <span aria-hidden="true">&raquo;</span>
+                </a>
+            {% else %}
+                <span class="page-link" aria-disabled="true">
+                    Next <span aria-hidden="true">&raquo;</span>
+                </span>
+            {% endif %}
+        </li>
+    </ul>
+</nav>

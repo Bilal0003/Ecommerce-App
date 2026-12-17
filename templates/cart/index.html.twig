@@ -1,0 +1,109 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+    <div class="container my-5">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+            <div>
+                <h1 class="h2 mb-1">Your cart</h1>
+                <p class="text-muted mb-0">Review your items before checkout.</p>
+            </div>
+            <a href="{{ path('app_home') }}" class="btn btn-outline-dark">
+                <i data-feather="arrow-left" class="me-1"></i> Continue shopping
+            </a>
+            <form action="{{ path('app_cart_clear') }}" method="POST">
+                <input type="hidden" name="_token" value="{{ csrf_token('cart-clear') }}">
+                <button type="submit" class="btn btn-outline-dark">Clear</button>
+            </form>
+            {#            <a href="{{ path('app_cart_clear') }}" class="btn btn-outline-dark"> #}
+            {#                <i data-feather="clear" class="me-1"></i> Clear #}
+            {#            </a> #}
+        </div>
+
+        {% if cart is not empty %}
+            {% set total = 0 %}
+
+            <div class="row g-4 align-items-start">
+                <div class="col-lg-8">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body p-0">
+                            {% for item in cart %}
+                                {% set lineTotal = item.product.priceWt * item.quantity %}
+                                {% set total = total + lineTotal %}
+
+                                <div class="d-flex gap-3 align-items-center p-3 {{ not loop.last ? 'border-bottom' }}">
+                                    <img src="/uploads/{{ item.product.illustration }}"
+                                         alt="{{ item.product.name }}"
+                                         class="rounded object-fit-cover"
+                                         width="84" height="84">
+
+                                    <div class="flex-grow-1">
+                                        <h2 class="h6 mb-1">{{ item.product.name }}</h2>
+                                        <span class="text-muted small">{{ item.product.priceWt|price }} each</span>
+                                    </div>
+
+                                    <div class="text-center">
+                                        <span class="d-block text-muted small mb-1">Quantity</span>
+
+                                        <form action="{{ path('app_cart_remove', {id:item.product.id}) }}"
+                                              method="post">
+                                            <input type="hidden" name="_token"
+                                                   value="{{ csrf_token('cart-remove-' ~ item.product.id) }}">
+                                            <button type="submit" class="btn btn-sm btn-outline-dark">
+                                                <i data-feather="minus" class="ms-1"></i>
+                                            </button>
+                                        </form>
+
+
+                                        {{ item.quantity }}
+                                        <form action="{{ path('app_cart_add', {id: item.product.id}) }}" method="post">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('cart-add-1') }}">
+                                            <button type="submit" class="btn btn-sm btn-outline-dark">
+                                                <i data-feather="plus" class="ms-1">
+
+                                                </i>
+                                            </button>
+                                        </form>
+                                        {#                                        <a href="{{ path('app_cart_add', {id: item.product.id}) }}" #}
+                                        {#                                           class="btn btn-sm btn-outline-dark" #}
+                                        {#                                           aria-label="Add one {{ item.product.name }}"> #}
+
+                                        {#                                            <i data-feather="plus" class="ms-1"> #}
+
+                                        {#                                            </i> #}
+                                        {#                                        </a> #}
+                                    </div>
+
+                                    <strong class="text-end" style="min-width: 90px">{{ lineTotal|price }}</strong>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4">
+                    <aside class="card border-0 shadow-sm">
+                        <div class="card-body p-4">
+                            <h2 class="h5 mb-4">Order summary</h2>
+                            <div class="d-flex justify-content-between border-top pt-3 mb-4">
+                                <strong>Total</strong>
+                                <strong class="fs-5">{{ total|price }}</strong>
+                            </div>
+                            <a href="{{ path('app_order') }}" class="btn btn-dark w-100" type="button">
+                                Proceed to checkout
+                            </a>
+                        </div>
+                    </aside>
+                </div>
+            </div>
+        {% else %}
+            <div class="card border-0 shadow-sm text-center">
+                <div class="card-body p-5">
+                    <i data-feather="shopping-cart" class="mb-3" style="width: 42px; height: 42px"></i>
+                    <h2 class="h4">Your cart is empty</h2>
+                    <p class="text-muted mb-4">Discover products made in France and add your favourites.</p>
+                    <a href="{{ path('app_home') }}" class="btn btn-dark">Browse products</a>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}

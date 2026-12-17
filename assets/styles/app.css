@@ -1,3 +1,298 @@
+/* Shared dark palette. Layout and spacing stay in the existing stylesheets. */
+:root,
+[data-bs-theme="dark"] {
+    color-scheme: dark;
+    --shop-surface: #151d2b;
+    --shop-surface-hover: #202c40;
+    --shop-accent: #a9bfff;
+    --shop-accent-hover: #c6d4ff;
+    --bs-body-bg: #0d131f;
+    --bs-body-bg-rgb: 13, 19, 31;
+    --bs-body-color: #e5eaf3;
+    --bs-body-color-rgb: 229, 234, 243;
+    --bs-emphasis-color: #f4f7fc;
+    --bs-emphasis-color-rgb: 244, 247, 252;
+    --bs-secondary-color: #a5b1c5;
+    --bs-secondary-color-rgb: 165, 177, 197;
+    --bs-secondary-bg: #192335;
+    --bs-secondary-bg-rgb: 25, 35, 53;
+    --bs-tertiary-color: #8997ad;
+    --bs-tertiary-color-rgb: 137, 151, 173;
+    --bs-tertiary-bg: #111927;
+    --bs-tertiary-bg-rgb: 17, 25, 39;
+    --bs-border-color: #303d53;
+    --bs-border-color-translucent: rgba(165, 177, 197, .18);
+    --bs-primary: #a9bfff;
+    --bs-primary-rgb: 169, 191, 255;
+    --bs-primary-text-emphasis: #c6d4ff;
+    --bs-primary-bg-subtle: #1c2b49;
+    --bs-primary-border-subtle: #3d5686;
+    --bs-secondary-rgb: 77, 93, 120;
+    --bs-secondary-text-emphasis: #c0cada;
+    --bs-secondary-bg-subtle: #192335;
+    --bs-secondary-border-subtle: #303d53;
+    --bs-success-rgb: 126, 217, 177;
+    --bs-success-text-emphasis: #9ce4c4;
+    --bs-success-bg-subtle: #142e29;
+    --bs-success-border-subtle: #2c6151;
+    --bs-info-rgb: 139, 205, 234;
+    --bs-info-text-emphasis: #acdcef;
+    --bs-info-bg-subtle: #172e3d;
+    --bs-info-border-subtle: #365c73;
+    --bs-warning-rgb: 240, 198, 116;
+    --bs-warning-text-emphasis: #f0c674;
+    --bs-warning-bg-subtle: #332919;
+    --bs-warning-border-subtle: #715a32;
+    --bs-danger-rgb: 255, 153, 166;
+    --bs-danger-text-emphasis: #ff99a6;
+    --bs-danger-bg-subtle: #371e2b;
+    --bs-danger-border-subtle: #754051;
+    --bs-link-color: var(--shop-accent);
+    --bs-link-color-rgb: 169, 191, 255;
+    --bs-link-hover-color: var(--shop-accent-hover);
+    --bs-link-hover-color-rgb: 198, 212, 255;
+    --bs-code-color: #c6b5ff;
+    --bs-focus-ring-color: rgba(169, 191, 255, .28);
+    --bs-box-shadow-sm: 0 .25rem 1rem rgba(0, 0, 0, .2);
+    --bs-box-shadow: 0 .5rem 2rem rgba(0, 0, 0, .28);
+}
+
 body {
-    background-color: skyblue;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100dvh;
+    background-color: var(--bs-body-bg);
+    background-image: radial-gradient(ellipse at top, rgba(67, 91, 151, .12), transparent 65%);
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    color: var(--bs-body-color);
+}
+
+main {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+}
+
+::selection {
+    background: #3d5686;
+    color: #f4f7fc;
+}
+
+.navbar.bg-black {
+    background-color: rgba(13, 19, 31, .94) !important;
+    backdrop-filter: blur(16px);
+    --bs-navbar-color: var(--bs-secondary-color);
+    --bs-navbar-hover-color: var(--shop-accent-hover);
+    --bs-navbar-active-color: var(--bs-emphasis-color);
+    --bs-navbar-brand-color: var(--bs-emphasis-color);
+    --bs-navbar-brand-hover-color: var(--shop-accent-hover);
+}
+
+.speed-menu a {
+    color: var(--bs-body-color);
+}
+
+.speed-menu a:hover {
+    color: var(--shop-accent-hover);
+}
+
+footer {
+    margin-top: auto;
+    color: var(--bs-secondary-color);
+}
+
+/* Keep existing light utility classes legible on dark pages. */
+.text-black,
+.text-dark {
+    color: var(--bs-emphasis-color) !important;
+}
+
+.bg-white,
+.bg-light {
+    background-color: var(--shop-surface) !important;
+}
+
+.text-bg-light {
+    color: var(--bs-body-color) !important;
+    background-color: var(--shop-surface-hover) !important;
+}
+
+.text-bg-primary,
+.text-bg-success,
+.text-bg-info,
+.text-bg-danger {
+    color: #0d131f !important;
+}
+
+.card {
+    --bs-card-bg: var(--shop-surface);
+    --bs-card-color: var(--bs-body-color);
+    --bs-card-border-color: var(--bs-border-color);
+    --bs-card-cap-bg: rgba(165, 177, 197, .04);
+}
+
+.card.border-0 {
+    box-shadow: inset 0 0 0 1px var(--bs-border-color-translucent);
+}
+
+.card.border-0.shadow-sm {
+    box-shadow: inset 0 0 0 1px var(--bs-border-color-translucent), var(--bs-box-shadow-sm) !important;
+}
+
+.table {
+    --bs-table-color: var(--bs-body-color);
+    --bs-table-bg: var(--shop-surface);
+    --bs-table-border-color: var(--bs-border-color);
+    --bs-table-striped-color: var(--bs-body-color);
+    --bs-table-striped-bg: rgba(165, 177, 197, .04);
+    --bs-table-hover-color: var(--bs-emphasis-color);
+    --bs-table-hover-bg: var(--shop-surface-hover);
+    --bs-table-active-color: var(--bs-emphasis-color);
+    --bs-table-active-bg: var(--shop-surface-hover);
+}
+
+.table thead {
+    --bs-table-bg: var(--bs-secondary-bg);
+}
+
+.form-control,
+.form-select {
+    background-color: var(--shop-surface);
+    border-color: var(--bs-border-color);
+    color: var(--bs-body-color);
+}
+
+.form-control::placeholder {
+    color: var(--bs-tertiary-color);
+    opacity: 1;
+}
+
+.form-control:focus,
+.form-select:focus {
+    background-color: var(--shop-surface);
+    border-color: var(--shop-accent);
+    color: var(--bs-emphasis-color);
+    box-shadow: 0 0 0 .25rem var(--bs-focus-ring-color);
+}
+
+.form-check-input:checked {
+    background-color: #6d8be0;
+    border-color: var(--shop-accent);
+}
+
+.form-check-input:focus {
+    border-color: var(--shop-accent);
+    box-shadow: 0 0 0 .25rem var(--bs-focus-ring-color);
+}
+
+/* These fields have page-local colors; specificity preserves their layout. */
+html[data-bs-theme="dark"] .profile-editable-field .editable-input[readonly] {
+    background-color: var(--bs-tertiary-bg);
+    border-color: var(--bs-border-color);
+    color: var(--bs-secondary-color);
+}
+
+html[data-bs-theme="dark"] .profile-editable-field .editable-input:not([readonly]) {
+    background-color: var(--shop-surface);
+    border-color: var(--shop-accent);
+    color: var(--bs-body-color);
+}
+
+html[data-bs-theme="dark"] .example-wrapper code {
+    background: var(--bs-secondary-bg);
+}
+
+.btn-primary,
+.btn-dark {
+    --bs-btn-color: #0d131f;
+    --bs-btn-bg: var(--shop-accent);
+    --bs-btn-border-color: var(--shop-accent);
+    --bs-btn-hover-color: #0d131f;
+    --bs-btn-hover-bg: var(--shop-accent-hover);
+    --bs-btn-hover-border-color: var(--shop-accent-hover);
+    --bs-btn-active-color: #0d131f;
+    --bs-btn-active-bg: #91aaf0;
+    --bs-btn-active-border-color: #91aaf0;
+    --bs-btn-disabled-color: #0d131f;
+    --bs-btn-disabled-bg: var(--shop-accent);
+    --bs-btn-disabled-border-color: var(--shop-accent);
+    --bs-btn-focus-shadow-rgb: 169, 191, 255;
+}
+
+.btn-secondary,
+.btn-outline-dark,
+.btn-outline-secondary {
+    --bs-btn-color: var(--bs-body-color);
+    --bs-btn-bg: transparent;
+    --bs-btn-border-color: #52617a;
+    --bs-btn-hover-color: var(--bs-emphasis-color);
+    --bs-btn-hover-bg: var(--shop-surface-hover);
+    --bs-btn-hover-border-color: var(--bs-secondary-color);
+    --bs-btn-active-color: var(--bs-emphasis-color);
+    --bs-btn-active-bg: #2a3850;
+    --bs-btn-active-border-color: var(--bs-secondary-color);
+    --bs-btn-disabled-color: var(--bs-secondary-color);
+    --bs-btn-disabled-bg: transparent;
+    --bs-btn-disabled-border-color: #52617a;
+    --bs-btn-focus-shadow-rgb: 169, 191, 255;
+}
+
+.btn-success {
+    --bs-btn-color: #0d131f;
+    --bs-btn-bg: #7ed9b1;
+    --bs-btn-border-color: #7ed9b1;
+    --bs-btn-hover-color: #0d131f;
+    --bs-btn-hover-bg: #9ce4c4;
+    --bs-btn-hover-border-color: #9ce4c4;
+    --bs-btn-active-color: #0d131f;
+    --bs-btn-active-bg: #69c39b;
+    --bs-btn-active-border-color: #69c39b;
+    --bs-btn-disabled-color: #0d131f;
+    --bs-btn-disabled-bg: #7ed9b1;
+    --bs-btn-disabled-border-color: #7ed9b1;
+    --bs-btn-focus-shadow-rgb: 126, 217, 177;
+}
+
+.btn-info {
+    --bs-btn-color: #0d131f;
+    --bs-btn-bg: #8bcdea;
+    --bs-btn-border-color: #8bcdea;
+    --bs-btn-hover-color: #0d131f;
+    --bs-btn-hover-bg: #acdcef;
+    --bs-btn-hover-border-color: #acdcef;
+    --bs-btn-active-color: #0d131f;
+    --bs-btn-active-bg: #73b8d7;
+    --bs-btn-active-border-color: #73b8d7;
+    --bs-btn-disabled-color: #0d131f;
+    --bs-btn-disabled-bg: #8bcdea;
+    --bs-btn-disabled-border-color: #8bcdea;
+    --bs-btn-focus-shadow-rgb: 139, 205, 234;
+}
+
+.pagination {
+    --bs-pagination-color: var(--shop-accent);
+    --bs-pagination-bg: var(--shop-surface);
+    --bs-pagination-border-color: var(--bs-border-color);
+    --bs-pagination-hover-color: var(--shop-accent-hover);
+    --bs-pagination-hover-bg: var(--shop-surface-hover);
+    --bs-pagination-hover-border-color: var(--bs-border-color);
+    --bs-pagination-focus-color: var(--shop-accent-hover);
+    --bs-pagination-focus-bg: var(--shop-surface-hover);
+    --bs-pagination-focus-box-shadow: 0 0 0 .25rem var(--bs-focus-ring-color);
+    --bs-pagination-active-color: #0d131f;
+    --bs-pagination-active-bg: var(--shop-accent);
+    --bs-pagination-active-border-color: var(--shop-accent);
+    --bs-pagination-disabled-color: var(--bs-tertiary-color);
+    --bs-pagination-disabled-bg: var(--bs-tertiary-bg);
+    --bs-pagination-disabled-border-color: var(--bs-border-color);
+}
+
+.carousel-item > .bd-placeholder-img rect {
+    fill: var(--bs-secondary-bg);
+}
+
+.carousel-caption {
+    color: var(--bs-emphasis-color);
 }

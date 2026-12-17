@@ -1,0 +1,163 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+    <div class="container my-5">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+            <div>
+                <h1 class="h2 mb-1">Checkout</h1>
+                <p class="text-muted mb-0">Choose your delivery details and review your order.</p>
+            </div>
+            <a href="{{ path('app_cart') }}" class="btn btn-outline-dark">
+                <i data-feather="arrow-left" class="me-1"></i> Back to cart
+            </a>
+        </div>
+
+        {% if cart is not empty %}
+            {% set total = 0 %}
+
+            {{ form_start(deliveryForm, {'attr': {'id': 'deliveryForm'}}) }}
+
+            <div class="row g-4 align-items-start">
+                <div class="col-lg-8">
+                    <section class="card border-0 shadow-sm mb-4">
+                        {% if addresses is not empty %}
+                            <div class="card-body p-4">
+                                <div>
+
+                                    <h2 class="h5 mb-4">Delivery address</h2>
+                                    <a href="{{ path('app_create_addresse', {from: 'order'}) }}" class="btn btn-dark">
+                                        Add
+                                        another address</a>
+                                </div>
+                                {{ form_row(deliveryForm.delivery) }}
+                            </div>
+                        {% else %}
+                            <div class="card-body p-4">
+                                <h2 class="h5 mb-4">Please register an address to proceed</h2>
+                                <a href="{{ path('app_create_addresse', {from: 'order'}) }}" class="btn btn-dark"> Add
+                                    address</a>
+                            </div>
+                        {% endif %}
+                    </section>
+
+                    <section class="card border-0 shadow-sm mb-4">
+                        <div class="card-body p-4">
+                            <h2 class="h5 mb-4">Shipping method</h2>
+                            {{ form_row(deliveryForm.carrier) }}
+                        </div>
+                    </section>
+                    <section class="card border-0 shadow-sm">
+                        <div class="card-body p-0">
+                            <div class="p-4 border-bottom">
+                                <h2 class="h5 mb-0">Items in your order</h2>
+                            </div>
+
+                            {% for item in cart %}
+                                {% set lineTotal = item.product.priceWt * item.quantity %}
+                                {% set total = total + lineTotal %}
+
+                                <div class="d-flex gap-3 align-items-center p-3 {{ not loop.last ? 'border-bottom' }}">
+                                    <img src="{{ asset('uploads/' ~ item.product.illustration) }}"
+                                         alt="{{ item.product.name }}"
+                                         class="rounded object-fit-cover"
+                                         width="84" height="84">
+
+                                    <div class="flex-grow-1">
+                                        <h3 class="h6 mb-1">{{ item.product.name }}</h3>
+                                        <span class="text-muted small">{{ item.product.priceWt|price }} each</span>
+                                    </div>
+
+                                    <div class="text-center">
+                                        <span class="d-block text-muted small mb-1">Quantity</span>
+                                        {{ item.quantity }}
+                                    </div>
+
+                                    <strong class="text-end" style="min-width: 90px">{{ lineTotal|price }}</strong>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </section>
+                </div>
+
+                <div class="col-lg-4">
+                    <aside class="card border-0 shadow-sm">
+                        <div class="card-body p-4">
+                            <h2 class="h5 mb-4">Order summary</h2>
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>Items</span>
+                                <span>{{ total|price }}</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-3">
+                                <span>Shipping</span>
+                                <span id="shipping-price">Select a shipping method</span>
+                            </div>
+                            <div class="d-flex justify-content-between border-top pt-3 mb-4">
+                                <strong>Total</strong>
+                                <strong id="order-total" class="fs-5"
+                                        data-subtotal="{{ total }}">{{ total|price }}</strong>
+                            </div>
+                            <button class="btn btn-dark w-100" type="submit" id="complete-checkout" disabled>
+                                Complete checkout
+                            </button>
+
+                            <p class="text-muted small text-center mt-3 mb-0">Select an address and shipping method to
+                                continue.</p>
+                        </div>
+                    </aside>
+                </div>
+            </div>
+            {{ form_end(deliveryForm) }}
+
+            <script>
+                (() => {
+                    const subtotal = Number(document.querySelector('#order-total').dataset.subtotal);
+                    const totalElement = document.querySelector('#order-total');
+                    const shippingElement = document.querySelector('#shipping-price');
+
+                    const completeCheckoutBtn = document.querySelector('#complete-checkout');
+
+
+                    const formatPrice = (amount) => new Intl.NumberFormat('fr-FR', {
+                        style: 'currency',
+                        currency: 'EUR',
+                    }).format(amount / 100);
+
+                    const updateTotal = () => {
+                        const selectedCarrier = document.querySelector('[data-shipping-price]:checked');
+                        const shippingPrice = selectedCarrier ? Number(selectedCarrier.dataset.shippingPrice) : 0;
+
+                        shippingElement.textContent = selectedCarrier
+                            ? formatPrice(shippingPrice)
+                            : 'Select a shipping method';
+                        totalElement.textContent = formatPrice(subtotal + shippingPrice);
+                    };
+                    const enableBtn = () => {
+                        const areFieldsChecked = document.querySelector('input[name="delivery[carrier]"]:checked') &&
+                            document.querySelector('input[name="delivery[delivery]"]:checked');
+                        if (areFieldsChecked) {
+                            completeCheckoutBtn.disabled = !areFieldsChecked;
+                        }
+                    };
+
+                    document.querySelectorAll('[data-shipping-price]').forEach((carrier) => {
+                        carrier.addEventListener('change', updateTotal);
+                    });
+                    document.querySelector('#deliveryForm').addEventListener('change', enableBtn);
+
+                    updateTotal();
+
+                })();
+            </script>
+
+        {% else %}
+            <div class="card border-0 shadow-sm text-center">
+                <div class="card-body p-5">
+                    <i data-feather="shopping-cart" class="mb-3" style="width: 42px; height: 42px"></i>
+                    <h2 class="h4">Your cart is empty</h2>
+                    <p class="text-muted mb-4">Add a product before starting checkout.</p>
+                    <a href="{{ path('app_home') }}" class="btn btn-dark">Browse products</a>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}

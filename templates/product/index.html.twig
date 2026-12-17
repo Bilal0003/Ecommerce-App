@@ -1,0 +1,38 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+    <div class="container mt-5">
+        <div class="row">
+            <div class="col-md-6">
+                <img src="/uploads/{{ product.illustration }}" class="card-img" alt="{{ product.name }}">
+            </div>
+
+            <div class="col-md-6">
+                <span>
+                    <h1>
+                        <i>
+                            <a href="{{ path('app_category', { slug : product.category.slug}) }}"
+                               class="text-decoration-none text-black">{{ product.category.name }}</a>
+                            > {{ product.name }}
+                        </i>
+                    </h1>
+                </span>
+                <strong>{{ product.name }}</strong>
+                <span class="d-block fw-bold">{{ (product.getPriceWt) | price }}</span>
+                {{ product.description | raw }}
+
+
+                <form action="{{ path('app_cart_add', {id: product.id}) }}" method="post">
+                    <input type="hidden" name="_token" value="{{ csrf_token('cart-add-1') }}">
+
+                    <button class="w-100 mt-3 btn btn-dark bottom-0" type="submit">
+                        Add to cart
+                    </button>
+                </form>
+
+            </div>
+        </div>
+
+
+    </div>
+{% endblock %}

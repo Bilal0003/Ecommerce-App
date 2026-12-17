@@ -1,0 +1,13 @@
+<form id="payment-form"
+      method="POST"
+      action="{{ path('app_payment', {order_id: order_id}) }}">
+
+    <input type="hidden"
+           name="_token"
+           value="{{ csrf_token('payment-order-' ~ order_id) }}">
+</form>
+
+<script>
+    document.getElementById('payment-form').submit();
+</script>
+

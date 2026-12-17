@@ -1,22 +1,45 @@
 
-###> symfony/framework-bundle ###
-/.env.local
-/.env.local.php
-/.env.*.local
-/config/secrets/prod/prod.decrypt.private.php
-/public/bundles/
-/var/
+### Environment / secrets
+.env
+.env.local
+.env.*.local
+!.env
+!.env.test
+
+### IDE
+.idea/
+.run/
+.vscode/
+
+### Dependencies
 /vendor/
-###< symfony/framework-bundle ###
+/node_modules/
 
-###> phpunit/phpunit ###
-/phpunit.xml
-/.phpunit.cache/
-###< phpunit/phpunit ###
+### Symfony generated files
+/var/
+/public/bundles/
 
-###> symfony/asset-mapper ###
-/public/assets/
-/assets/vendor/
-###< symfony/asset-mapper ###
-/.env.*
-/.env.test
+### Uploaded user content
+/public/uploads/*
+!/public/uploads/.gitkeep
+
+### OS
+.DS_Store
+Thumbs.db
+
+### Temporary / backup files
+*.log
+*.tmp
+*.bak
+*.swp
+*~
+*.deb
+
+### Local databases
+*.sqlite
+*.sqlite3
+
+.env
+.env.local
+.env.*.local
+!.env.test

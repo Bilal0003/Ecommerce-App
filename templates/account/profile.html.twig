@@ -1,0 +1,104 @@
+{% extends 'account/index.html.twig' %}
+
+{% block javascripts %}
+    {{ parent() }}
+    {{ importmap('profile') }}
+{% endblock %}
+
+{% block content %}
+    <h2>Profile overview</h2>
+
+    {{ form_start(updateProfileForm, {attr: {
+        'data-controller': 'profile-form',
+        'data-profile-form-initial-value': initialProfile|json_encode,
+        'data-action': 'input->profile-form#update change->profile-form#update submit->profile-form#submit'
+    }}) }}
+    {{ form_errors(updateProfileForm) }}
+    {% for name, label in {firstname: 'First name', lastname: 'Last name', email: 'Email'} %}
+        {% set field = attribute(updateProfileForm, name) %}
+        <div class="profile-editable-field mb-3"
+             data-controller="editable-field"
+             data-editable-field-label-value="{{ label|lower }}">
+            {{ form_label(field, label) }}
+            <div class="profile-editable-field__controls">
+                {{ form_widget(field, {
+                    attr: {
+                        class: 'editable-input',
+                        'aria-describedby': 'profile-edit-help',
+                        'data-profile-form-target': 'field',
+                        'data-profile-form-key': name,
+                        'data-editable-field-target': 'input',
+                        'data-action': 'keydown->editable-field#saveOnEnter'
+                    }
+                }) }}
+
+                <button
+                        type="button"
+                        class="edit-btn btn btn-outline-secondary"
+                        data-editable-field-target="editBtn"
+                        data-action="click->editable-field#toggle"
+                        aria-label="Edit {{ label|lower }}"
+                        aria-controls="{{ field.vars.id }}"
+                        aria-pressed="false"
+                        hidden
+                >
+                    <span data-editable-field-target="editIcon" aria-hidden="true">
+                        <twig:ux:icon name="keyline-icons:pen-line" width="20" height="20"/>
+                    </span>
+                    <span data-editable-field-target="doneLabel" hidden>Done</span>
+                </button>
+            </div>
+            {{ form_errors(field) }}
+        </div>
+    {% endfor %}
+    <div id="profile-edit-help" class=" mb-3">Use Save profile to save your changes.</div>
+
+
+    {% if isEmailEdited %}
+        <div class="input-group">
+            {{ form_widget(updateProfileForm.authCode) }}
+            {#            {{ form_widget(updateProfileForm.Generate) }} #}
+        </div>
+        {{ form_help(updateProfileForm.authCode, {
+            help: helpMsg|default('')
+        }) }}
+        {{ form_errors(updateProfileForm.authCode) }}
+    {% endif %}
+    {{ form_row(updateProfileForm.Update, {attr: {
+        'data-profile-form-target': 'save',
+        disabled: true
+    }}) }}
+
+    {{ form_widget(updateProfileForm._token) }}
+    {{ form_end(updateProfileForm, {render_rest: false}) }}
+
+    <style>
+        .profile-editable-field__controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .profile-editable-field .editable-input {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .profile-editable-field .editable-input[readonly] {
+            background-color: #f2f2f2;
+            border: 1px solid #ddd;
+            color: #666;
+            cursor: default;
+        }
+
+        .profile-editable-field .editable-input:not([readonly]) {
+            background-color: #fff;
+            border: 1px solid #4a90d9;
+            color: #000;
+        }
+
+        .profile-editable-field .edit-btn {
+            flex-shrink: 0;
+        }
+    </style>
+{% endblock %}

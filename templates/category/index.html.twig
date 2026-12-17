@@ -1,0 +1,62 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+    <div class="container mt-5">
+        <h1>{{ category.name }}</h1>
+        <h3>Total number of products: {{ category.products | length }}</h3>
+        <div class="row text-center">
+            {% for product in category.products %}
+                <div class="col-md-3">
+                    <div class="position-relative">
+                        <a href="{{ path('app_product', {slug : product.slug }) }}"
+                           class="text-decoration-none text-black">
+
+
+                            <img src="/uploads/{{ product.illustration }}" class="card-img img-fluid">
+                        </a>
+
+                        <div class="position-absolute top-0 start-0 w-100 h-100 d-flex justify-content-center align-items-center overlay">
+
+                            <form action="{{ path('app_cart_add', {id : product.id}) }}" method="post">
+                                <input type="hidden" name="_token" value="{{ csrf_token('cart-add-1') }}">
+                                <button type="submit" class="btn btn-primary" style="pointer-events: auto;">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                                         class="bi bi-cart" viewBox="0 0 16 16">
+                                        <path d="M0 1.5A.5.5 0 0 1 .5 1H2a.5.5 0 0 1 .485.379L2.89 3H14.5a.5.5 0 0 1 .491.592l-1.5 8A.5.5 0 0 1 13 12H4a.5.5 0 0 1-.491-.408L2.01 3.607 1.61 2H.5a.5.5 0 0 1-.5-.5M3.102 4l1.313 7h8.17l1.313-7zM5 12a2 2 0 1 0 0 4 2 2 0 0 0 0-4m7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4m-7 1a1 1 0 1 1 0 2 1 1 0 0 1 0-2m7 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2"/>
+                                    </svg>
+                                </button>
+                            </form>
+
+
+                            {#                            <a href="{{ path('app_cart_add', {id : product.id}) }}" #}
+                            {#                               class="btn btn-primary" #}
+                            {#                               style="pointer-events: auto;"> #}
+                            {#                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" #}
+                            {#                                     class="bi bi-cart" viewBox="0 0 16 16"> #}
+                            {#                                    <path d="M0 1.5A.5.5 0 0 1 .5 1H2a.5.5 0 0 1 .485.379L2.89 3H14.5a.5.5 0 0 1 .491.592l-1.5 8A.5.5 0 0 1 13 12H4a.5.5 0 0 1-.491-.408L2.01 3.607 1.61 2H.5a.5.5 0 0 1-.5-.5M3.102 4l1.313 7h8.17l1.313-7zM5 12a2 2 0 1 0 0 4 2 2 0 0 0 0-4m7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4m-7 1a1 1 0 1 1 0 2 1 1 0 0 1 0-2m7 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2"/> #}
+                            {#                                </svg> #}
+                            {#                            </a> #}
+                        </div>
+
+                    </div>
+                    <strong> {{ product.name }} </strong>
+                    <div>{{ (product.getPriceWt ) | price }}</div>
+                </div>
+            {% endfor %}
+        </div>
+
+
+    </div>
+
+    <style>
+        .overlay {
+            opacity: 0;
+            backdrop-filter: blur(5px);
+            pointer-events: none;
+        }
+
+        .position-relative:hover .overlay {
+            opacity: 1;
+        }
+    </style>
+{% endblock %}

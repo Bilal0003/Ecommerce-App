@@ -1,0 +1,218 @@
+{#
+    Document autonome : rendre avec { order: App\Entity\Order }.
+    Les montants sont en centimes ; le filtre price assure leur affichage en euros.
+    La référence et la date sont celles de la commande : aucune entité Invoice n'existe.
+#}
+{% set statuses = {
+    1: { label: 'En attente de paiement', class: 'pending' },
+    2: { label: 'Payée', class: 'paid' },
+    3: { label: 'Expédiée', class: 'paid' },
+    4: { label: 'Paiement refusé', class: 'rejected' }
+} %}
+{% set status = statuses[order.state] ?? { label: 'Statut inconnu', class: 'pending' } %}
+{% set subtotalHt = 0 %}
+{% set taxes = {} %}
+{% set productsTtc = order.calculateOrderTotalPrice %}
+{% set totalTtc = productsTtc + order.carrierPrice %}
+
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Facture — Commande n° {{ order.id }} — La Boutique Française</title>
+    <style>
+        @page { size: A4; margin: 16mm; }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            padding: 40px 20px;
+            background: #0d131f;
+            color: #202b3e;
+            font: 14px/1.6 Arial, Helvetica, sans-serif;
+        }
+        .invoice {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 48px;
+            background: #fff;
+            border-top: 6px solid #a9bfff;
+            border-radius: 8px;
+        }
+        h1, h2, p { margin: 0; }
+        h1 { color: #14213a; font-size: 34px; letter-spacing: 3px; }
+        h2 { margin-bottom: 10px; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; }
+        .brand { color: #14213a; font-size: 22px; font-weight: bold; }
+        .muted { color: #596579; }
+        .small { font-size: 12px; }
+        .right { text-align: right; }
+        .number { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+        .header, .addresses, .summary { width: 100%; border-collapse: collapse; }
+        .header td { vertical-align: top; }
+        .header { margin-bottom: 32px; }
+        .reference { margin: 8px 0 4px; font-weight: bold; }
+        .status { display: inline-block; margin-top: 12px; padding: 4px 12px; border-radius: 20px; font-size: 12px; }
+        .paid { background: #e4f5ed; color: #205a40; }
+        .pending { background: #edf1f8; color: #3b4d68; }
+        .rejected { background: #fce9ec; color: #8a2e3d; }
+        .addresses { margin-bottom: 32px; table-layout: fixed; }
+        .addresses td { width: 50%; padding: 20px; background: #f3f5fa; vertical-align: top; overflow-wrap: anywhere; }
+        .addresses td + td { border-left: 4px solid #fff; }
+        .address { font-style: normal; white-space: normal; }
+        .section-title { margin-bottom: 12px; }
+        .items-wrap { width: 100%; overflow-x: auto; }
+        .items { width: 100%; border-collapse: collapse; }
+        .items th { padding: 12px 10px; background: #14213a; color: #fff; font-size: 11px; text-align: left; }
+        .items th.number { text-align: right; }
+        .items td { padding: 16px 10px; border-bottom: 1px solid #e0e5ee; vertical-align: top; }
+        .items .product { overflow-wrap: anywhere; font-weight: bold; }
+        .items .empty { padding: 28px 10px; text-align: center; color: #596579; }
+        .items tr { break-inside: avoid; page-break-inside: avoid; }
+        .items thead { display: table-header-group; }
+        .summary { margin-top: 24px; }
+        .summary > tbody > tr > td { vertical-align: top; }
+        .delivery-note { width: 46%; padding: 12px 24px 12px 0; }
+        .totals { width: 100%; border-collapse: collapse; }
+        .totals td { padding: 7px 10px; }
+        .totals .subtotal td { border-top: 1px solid #e0e5ee; }
+        .totals .grand-total td { padding: 14px 10px; background: #eaf0ff; color: #14213a; font-size: 17px; font-weight: bold; }
+        .footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid #e0e5ee; }
+        @media screen and (max-width: 640px) {
+            body { padding: 16px 8px; }
+            .invoice { padding: 24px 16px; }
+            .header, .header tbody, .header tr, .header td,
+            .addresses, .addresses tbody, .addresses tr, .addresses td,
+            .summary, .summary > tbody, .summary > tbody > tr, .summary > tbody > tr > td { display: block; width: 100%; }
+            .header .right { margin-top: 20px; text-align: left; }
+            .addresses td + td { border-left: 0; border-top: 4px solid #fff; }
+            .items { min-width: 600px; }
+            .delivery-note { padding: 0 0 20px; }
+        }
+        @media print {
+            body { padding: 0; background: #fff; font-size: 11px; }
+            .invoice { max-width: none; padding: 0; border-radius: 0; }
+            .items-wrap { overflow: visible; }
+            .summary, .footer { break-inside: avoid; page-break-inside: avoid; }
+        }
+    </style>
+</head>
+<body>
+<main class="invoice">
+    <table class="header" role="presentation">
+        <tr>
+            <td>
+                <p class="brand">La Boutique Française</p>
+                <p class="muted">100 % Made in France</p>
+            </td>
+            <td class="right">
+                <h1>FACTURE</h1>
+                <p class="reference">Commande n° {{ order.id }}</p>
+                <p class="muted">Date de commande : {{ order.createdAt ? order.createdAt|date('d/m/Y') : 'Non renseignée' }}</p>
+                <span class="status {{ status.class }}">{{ status.label }}</span>
+            </td>
+        </tr>
+    </table>
+
+    <table class="addresses" role="presentation">
+        <tr>
+            <td>
+                <h2>Client</h2>
+                {% if order.user %}
+                    <p><strong>{{ order.user.firstname }} {{ order.user.lastname }}</strong></p>
+                    <p class="muted">{{ order.user.email }}</p>
+                {% else %}
+                    <p class="muted">Client non renseigné</p>
+                {% endif %}
+            </td>
+            <td>
+                <h2>Adresse de livraison</h2>
+                <address class="address">{{ order.delivery ? order.delivery|nl2br : 'Non renseignée' }}</address>
+            </td>
+        </tr>
+    </table>
+
+    <h2 class="section-title">Détail de la commande</h2>
+    <div class="items-wrap">
+        <table class="items" aria-label="Articles de la commande">
+            <thead>
+            <tr>
+                <th scope="col">Article</th>
+                <th scope="col" class="number">Qté</th>
+                <th scope="col" class="number">Prix unitaire HT</th>
+                <th scope="col" class="number">TVA</th>
+                <th scope="col" class="number">Total HT</th>
+                <th scope="col" class="number">Total TTC</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for detail in order.orderDetails %}
+                {# Même prix TTC unitaire que le paiement Stripe et le total de l'entité. #}
+                {% set lineHt = detail.productPrice * detail.productQuantity %}
+                {% set lineTtc = detail.productPriceWtAsCents * detail.productQuantity %}
+                {% set subtotalHt = subtotalHt + lineHt %}
+                {% set taxKey = 'rate_' ~ detail.productTva %}
+                {% set tax = taxes[taxKey] ?? { rate: detail.productTva, amount: 0 } %}
+                {% set taxes = taxes|merge({ (taxKey): { rate: tax.rate, amount: tax.amount + lineTtc - lineHt } }) %}
+                <tr>
+                    <td class="product">{{ detail.productName }}</td>
+                    <td class="number">{{ detail.productQuantity }}</td>
+                    <td class="number">{{ detail.productPrice|price }}</td>
+                    <td class="number">{{ detail.productTva|number_format(2, ',', ' ') }} %</td>
+                    <td class="number">{{ lineHt|price }}</td>
+                    <td class="number">{{ lineTtc|price }}</td>
+                </tr>
+            {% else %}
+                <tr><td colspan="6" class="empty">Aucun article dans cette commande.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <table class="summary" role="presentation">
+        <tr>
+            <td class="delivery-note">
+                <h2>Livraison</h2>
+                <p>{{ order.carrierName ?: 'Transporteur non renseigné' }}</p>
+                <p class="muted small">{{ order.orderDetailsCount }} article{{ order.orderDetailsCount > 1 ? 's' : '' }}</p>
+            </td>
+            <td>
+                <table class="totals" aria-label="Totaux de la commande">
+                    <tbody>
+                    <tr>
+                        <td>Sous-total articles HT</td>
+                        <td class="number">{{ subtotalHt|price }}</td>
+                    </tr>
+                    {% for tax in taxes %}
+                        <tr>
+                            <td>TVA articles ({{ tax.rate|number_format(2, ',', ' ') }} %)</td>
+                            <td class="number">{{ tax.amount|price }}</td>
+                        </tr>
+                    {% endfor %}
+                    <tr class="subtotal">
+                        <td>Sous-total articles TTC</td>
+                        <td class="number">{{ productsTtc|price }}</td>
+                    </tr>
+                    {# Carrier ne stocke aucun taux de TVA : ne pas en déduire un. #}
+                    <tr>
+                        <td>Frais de livraison</td>
+                        <td class="number">{{ order.carrierPrice|price }}</td>
+                    </tr>
+                    <tr class="grand-total">
+                        <td>Total TTC</td>
+                        <td class="number">{{ totalTtc|price }}</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </td>
+        </tr>
+    </table>
+
+    {# Les coordonnées légales de l'émetteur et un numéro de facture dédié
+       pourront être ajoutés lorsqu'ils seront disponibles dans le modèle. #}
+    <footer class="footer">
+        <p><strong>Merci pour votre commande.</strong></p>
+        <p class="muted small">La Boutique Française · Commande n° {{ order.id }}</p>
+    </footer>
+</main>
+</body>
+</html>

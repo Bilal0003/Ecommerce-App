@@ -5,5 +5,19 @@
         {{ form(registerForm) }}
 
         <label>Already have an account? <a href="{{ path('app_login') }}">Login Now!</a></label>
+        <a href="{{ path('connect_google') }}"
+           class="btn btn-success text d-flex align-items-center justify-content-center my-2"
+           role="button"
+           aria-label="Se connecter rapidement avec votre compte Google">
+            {{ ux_icon('bi:google', {class: 'me-2'}) }}
+            S'inscrire avec Google
+        </a>
+        <a href="{{ path('connect_microsoft') }}"
+           class="btn btn-info text align-items-center justify-content-center d-flex my-2"
+           role="button"
+           aria-label="Se connecter rapidement avec votre compte Microsoft">
+            {{ ux_icon('bi:microsoft', {class: 'me-2'}) }}
+            S'inscrire avec Microsoft
+        </a>
     </div>
 {% endblock %}

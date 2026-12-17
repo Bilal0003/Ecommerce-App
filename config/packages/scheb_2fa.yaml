@@ -1,0 +1,22 @@
+# See the configuration reference at https://symfony.com/bundles/SchebTwoFactorBundle/6.x/configuration.html
+scheb_two_factor:
+  security_tokens:
+    - Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken
+    - Symfony\Component\Security\Http\Authenticator\Token\PostAuthenticationToken
+  totp:
+    enabled: true
+
+  email:
+    enabled: true
+    digits: '%app.otp_digits%'
+    code_generator: App\Security\OtpCustomCodeGenerator
+    #mailer: acme.twoFAcodeMailer
+    sender_email: noreply@laboutique.fr
+    sender_name: laboutiquefrancaise
+
+
+  trusted_device:
+    enabled: true
+    lifetime: 5184000
+
+#  two_factor_condition: App\Security\twoFACondition
